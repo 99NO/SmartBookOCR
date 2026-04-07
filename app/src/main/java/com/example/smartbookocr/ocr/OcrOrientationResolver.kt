@@ -30,9 +30,9 @@ data class OcrOrientationConfig(
     val tokenBoundaryContextTokenCount: Int = 2,
     val charNgramEnabled: Boolean = true,
     val tokenNgramEnabled: Boolean = true,
-    val pagePresentBaseWeight: Double = 0.35,
-    val pagePresentFlowWeight: Double = 0.15,
-    val pagePresentWeight: Double = 0.50,
+    val pagePresentBaseWeight: Double = 0.25,
+    val pagePresentFlowWeight: Double = 0.10,
+    val pagePresentWeight: Double = 0.65,
     val noPageBaseWeight: Double = 0.50,
     val noPageFlowWeight: Double = 0.50,
     val noPageWeight: Double = 0.0
@@ -83,6 +83,7 @@ data class PageNumberInspection(
     val top: Int,
     val right: Int,
     val bottom: Int,
+    val edgePosition: String,
     val accepted: Boolean,
     val reasons: List<String>
 )
@@ -271,7 +272,7 @@ object OcrOrientationResolver {
         val orderedText = orderedLines.joinToString(separator = "\n") { it.text.trim() }.trim()
         val baseOcrQualityBreakdown = computeBaseOcrQualityBreakdown(orderedLines)
         val flowDiagnostics = computeParagraphFlowScore(orderedLines, config)
-        val inspections = inspectPageNumberCandidates(lines, pageWidth, pageHeight, config)
+        val inspections = inspectPageNumberCandidates(orderedLines, pageWidth, pageHeight, config)
         val pageCandidate = inspections.firstOrNull { it.accepted }?.toCandidate(pageWidth, pageHeight)
         val pageNumberScore = computePageNumberScore(pageCandidate)
         val weights = chooseWeights(pageCandidate != null, config)
@@ -532,16 +533,30 @@ object OcrOrientationResolver {
             return emptyList()
         }
 
-        return lines.map { line ->
+        val candidateIndices = setOf(0, lines.lastIndex)
+
+        return lines.mapIndexed { index, line ->
             val trimmed = line.text.trim()
             val normalizedDigits = trimmed.replace(Regex("""[\[\]\(\)\-–—·•\s]"""), "")
             val reasons = mutableListOf<String>()
             var rawScore = 0.0
             var accepted = true
+            val edgePosition = when (index) {
+                0 -> "first"
+                lines.lastIndex -> "last"
+                else -> "middle"
+            }
 
             if (trimmed.isBlank()) {
                 accepted = false
                 reasons += "blank_text"
+            }
+            if (!candidateIndices.contains(index)) {
+                accepted = false
+                reasons += "not_first_or_last_line"
+            } else {
+                rawScore += 1.2
+                reasons += "text_edge_position:$edgePosition"
             }
             if (trimmed.length > config.maxPageNumberTextLength) {
                 accepted = false
@@ -632,6 +647,7 @@ object OcrOrientationResolver {
                 top = line.top,
                 right = line.right,
                 bottom = line.bottom,
+                edgePosition = edgePosition,
                 accepted = accepted,
                 reasons = reasons
             )

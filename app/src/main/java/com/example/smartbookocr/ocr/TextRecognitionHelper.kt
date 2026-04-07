@@ -169,17 +169,16 @@ private fun OrientationResolutionResult.toLogString(): String {
                     "[candidate ${index + 1}][pageInspect ${inspectIndex + 1}] " +
                         "text=${inspection.text} digits=${inspection.normalizedDigits} confidence=${inspection.confidence} " +
                         "box=(${inspection.left},${inspection.top})-(${inspection.right},${inspection.bottom}) " +
-                        "accepted=${inspection.accepted} reasons=${inspection.reasons.joinToString()}"
+                        "edge=${inspection.edgePosition} accepted=${inspection.accepted} reasons=${inspection.reasons.joinToString(limit = 3)}"
                 )
             }
-            candidate.paragraphFlowScore.transitionScores.take(6).forEachIndexed { transitionIndex, transition ->
+            candidate.paragraphFlowScore.transitionScores.take(3).forEachIndexed { transitionIndex, transition ->
                 appendLine(
                     "[candidate ${index + 1}][transition ${transitionIndex + 1}] total=${transition.score} " +
                         "heuristic=${transition.heuristicScore} charNgram=${transition.charNgramScore} " +
                         "tokenNgram=${transition.tokenNgramScore} suffixLen=${transition.suffixLengthUsed} " +
                         "prefixLen=${transition.prefixLengthUsed} charActive=${transition.charNgramActive} " +
-                        "tokenActive=${transition.tokenNgramActive} currentTokens=${transition.currentTokenWindow.joinToString("|")} " +
-                        "nextTokens=${transition.nextTokenWindow.joinToString("|")} reasons=${transition.reasons.joinToString()}"
+                        "tokenActive=${transition.tokenNgramActive}"
                 )
             }
         }
@@ -221,19 +220,20 @@ private fun OrientationResolutionResult.toDebugSummary(): String {
             )
             if (candidate.pageNumberInspections.isNotEmpty()) {
                 appendLine("페이지 번호 후보 검사:")
-                candidate.pageNumberInspections.take(6).forEachIndexed { inspectIndex, inspection ->
+                candidate.pageNumberInspections.take(4).forEachIndexed { inspectIndex, inspection ->
                     appendLine(
                         "  ${inspectIndex + 1}. accepted=${inspection.accepted} " +
                             "text=${inspection.text.ifBlank { "(blank)" }} " +
                             "confidence=${inspection.confidence.round2()} " +
+                            "edge=${inspection.edgePosition} " +
                             "box=(${inspection.left},${inspection.top})-(${inspection.right},${inspection.bottom})"
                     )
-                    appendLine("     reasons=${inspection.reasons.joinToString()}")
+                    appendLine("     reasons=${inspection.reasons.joinToString(limit = 3)}")
                 }
             }
             if (candidate.paragraphFlowScore.transitionScores.isNotEmpty()) {
                 appendLine("줄 전이 점수:")
-                candidate.paragraphFlowScore.transitionScores.take(6).forEachIndexed { transitionIndex, transition ->
+                candidate.paragraphFlowScore.transitionScores.take(3).forEachIndexed { transitionIndex, transition ->
                     appendLine(
                         "  ${transitionIndex + 1}. total=${transition.score.round2()} " +
                             "heuristic=${transition.heuristicScore.round2()} " +
@@ -242,11 +242,8 @@ private fun OrientationResolutionResult.toDebugSummary(): String {
                             "suffixLen=${transition.suffixLengthUsed} prefixLen=${transition.prefixLengthUsed}"
                     )
                     appendLine(
-                        "     charActive=${transition.charNgramActive} tokenActive=${transition.tokenNgramActive} " +
-                            "currentTokens=${transition.currentTokenWindow.joinToString("|")} " +
-                            "nextTokens=${transition.nextTokenWindow.joinToString("|")}"
+                        "     charActive=${transition.charNgramActive} tokenActive=${transition.tokenNgramActive}"
                     )
-                    appendLine("     reasons=${transition.reasons.joinToString()}")
                 }
             }
             appendLine()
