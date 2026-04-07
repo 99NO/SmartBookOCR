@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">SmartBookOCR</string>
+    <string name="camera_permission_denied">카메라 권한이 필요합니다. 설정에서 권한을 허용해 주세요.</string>
+    <string name="camera_open">카메라 촬영</string>
+    <string name="gallery_open">갤러리 선택</string>
+    <string name="capture">촬영</string>
+    <string name="close_camera">카메라 닫기</string>
+    <string name="ocr_running">OCR 분석 중...</string>
+    <string name="ocr_result">OCR 결과</string>
+    <string name="ocr_empty">인식된 텍스트가 없습니다.</string>
+    <string name="filter_result_title">본문 필터</string>
+    <string name="document_region_title">문서 영역</string>
+    <string name="page_warning_title">촬영 경고</string>
+    <string name="show_debug_info">Show debug info</string>
+    <string name="debug_info_title">디버그 정보</string>
+    <string name="copy_debug_log">Copy debug log</string>
+    <string name="preview_title">선택한 이미지</string>
+    <string name="guide_text">촬영하거나 갤러리에서 이미지를 선택하면 바로 OCR을 수행합니다.</string>
+</resources>
