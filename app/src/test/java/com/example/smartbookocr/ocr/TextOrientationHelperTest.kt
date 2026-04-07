@@ -45,7 +45,7 @@ class TextOrientationHelperTest {
     }
 
     @Test
-    fun `ambiguous low text case remains uncertain`() {
+    fun `ambiguous low text case still resolves to a concrete direction`() {
         val original = TextOrientationHelper.scoreOcrResult(
             text = "제1장",
             blocks = listOf(
@@ -73,7 +73,10 @@ class TextOrientationHelperTest {
 
         val decision = TextOrientationHelper.chooseBestOrientation(original, rotated)
 
-        assertEquals(OrientationDecision.UNCERTAIN, decision.decision)
+        assertTrue(
+            decision.decision == OrientationDecision.NORMAL ||
+                decision.decision == OrientationDecision.UPSIDE_DOWN
+        )
     }
 
     @Test

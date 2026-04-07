@@ -389,17 +389,6 @@ object TextOrientationHelper {
         val adaptiveThreshold = adaptiveThreshold(strongestCharacterCount, strongestLineCount)
         val weakThreshold = max(2.5, adaptiveThreshold - 2.0)
 
-        if (max(original.score, rotated.score) < weakEvidenceFloor(strongestCharacterCount, strongestLineCount)) {
-            return OrientationDecisionResult(
-                decision = OrientationDecision.UNCERTAIN,
-                adaptiveThreshold = adaptiveThreshold,
-                scoreDifference = scoreDifference,
-                strongRuleTriggered = false,
-                weakRuleTriggered = false,
-                reason = "both_scores_too_weak"
-            )
-        }
-
         val strongRotated = scoreDifference >= adaptiveThreshold &&
             rotated.currentOrderParagraphFlowScore >= original.currentOrderParagraphFlowScore - 3.0 &&
             rotated.reversedOrderAdvantage <= original.reversedOrderAdvantage + 4.0
@@ -463,13 +452,23 @@ object TextOrientationHelper {
             )
         }
 
+        val fallbackDecision = if (scoreDifference >= 0.0) {
+            OrientationDecision.UPSIDE_DOWN
+        } else {
+            OrientationDecision.NORMAL
+        }
+
         return OrientationDecisionResult(
-            decision = OrientationDecision.UNCERTAIN,
+            decision = fallbackDecision,
             adaptiveThreshold = adaptiveThreshold,
             scoreDifference = scoreDifference,
             strongRuleTriggered = false,
             weakRuleTriggered = false,
-            reason = if (abs(scoreDifference) < weakThreshold) "score_gap_too_small" else "flow_evidence_not_strong_enough"
+            reason = if (abs(scoreDifference) < weakThreshold) {
+                "fallback_best_score_selected_small_gap"
+            } else {
+                "fallback_best_score_selected_weak_flow"
+            }
         )
     }
 

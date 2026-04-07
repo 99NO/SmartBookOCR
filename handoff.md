@@ -787,6 +787,107 @@ Ran unit tests after wiring the new debug strings into the UI flow.
 - Unit tests passed
 - Build status: success
 
+## 2026-04-07 Page Number Edge Priority And Minimal N-gram Logging
+
+### Summary
+
+Revised the lightweight orientation resolver so page-number cues now prioritize numbers on the first or last OCR text edge line, and simplified n-gram logging to only the minimum flow information needed for tuning.
+
+### Files Changed
+
+- `app/src/main/java/com/example/smartbookocr/ocr/OcrOrientationResolver.kt`
+- `app/src/main/java/com/example/smartbookocr/ocr/TextRecognitionHelper.kt`
+
+### What Changed
+
+- page-number candidates are now evaluated from the first or last line of each candidate's ordered text first
+- page-number-present weights were increased to:
+  - base `0.25`
+  - flow `0.10`
+  - page `0.65`
+- page-number inspection now records whether a candidate came from:
+  - `first`
+  - `last`
+  - `middle`
+- debug logging was reduced to:
+  - candidate flow/page summary
+  - selected page-number candidate
+  - compact page-number inspection lines
+  - compact n-gram transition lines
+
+### Why It Changed
+
+Observed behavior showed that page numbers are often semantically at the text edge, and the previous logs contained too much non-essential information when tuning n-gram and page-number heuristics.
+
+### How It Works
+
+For each candidate:
+
+- only first/last line page-number positions are prioritized
+- a number near the bottom contributes strongly toward normal orientation
+- a number near the top contributes strongly toward upside-down orientation
+- n-gram logs now keep only total/heuristic/char/token contribution and context lengths
+
+### Verification
+
+Ran unit tests after updating page-number edge handling and reducing the debug output.
+
+### Test Command
+
+```bash
+./gradlew testDebugUnitTest
+```
+
+### Result
+
+- Unit tests passed
+- Build status: success
+
+## 2026-04-07 Removed Uncertain Orientation Outcome
+
+### Summary
+
+Updated orientation selection so the app no longer returns `UNCERTAIN`. It now always chooses either normal or upside-down based on the highest-scoring candidate.
+
+### Files Changed
+
+- `app/src/main/java/com/example/smartbookocr/ocr/OcrOrientationResolver.kt`
+- `app/src/main/java/com/example/smartbookocr/ocr/TextOrientationHelper.kt`
+- `app/src/main/java/com/example/smartbookocr/ocr/TextRecognitionHelper.kt`
+- `app/src/test/java/com/example/smartbookocr/ocr/TextOrientationHelperTest.kt`
+
+### What Changed
+
+- removed the `UNCERTAIN` fallback from the new lightweight orientation resolver
+- removed the remaining `UNCERTAIN` fallback from the older orientation helper used by tests
+- final decision now always resolves to one of:
+  - `NORMAL`
+  - `UPSIDE_DOWN`
+
+### Why It Changed
+
+The desired product behavior is to force a concrete orientation choice instead of preserving an ambiguous state.
+
+### How It Works
+
+- the highest-scoring candidate is always selected in the current OCR pipeline
+- when older helper rules do not reach a strong or weak threshold, they now fall back to the higher score rather than returning `UNCERTAIN`
+
+### Verification
+
+Updated tests and reran unit tests after removing the remaining uncertain branches.
+
+### Test Command
+
+```bash
+./gradlew testDebugUnitTest
+```
+
+### Result
+
+- Unit tests passed
+- Build status: success
+
 ## 2026-04-06 Orientation Score Recalibration For Better Interpretability
 
 ### Summary

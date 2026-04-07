@@ -216,30 +216,12 @@ object OcrOrientationResolver {
         ).sortedByDescending { it.finalScore }
 
         val best = candidates.first()
-        val second = candidates.getOrNull(1)
-        val scoreGap = if (second != null) best.finalScore - second.finalScore else best.finalScore
-
-        if (best.baseOcrQuality < config.weakEvidenceBaseScore || scoreGap < config.minDecisionGap) {
-            val safeOriginal = candidates.firstOrNull {
-                it.source == OrientationSource.ORIGINAL && it.lineOrderMode == LineOrderMode.AS_IS
-            } ?: best
-            return OrientationResolutionResult(
-                selectedCandidate = safeOriginal,
-                candidates = candidates,
-                orientationDecision = OrientationDecision.UNCERTAIN,
-                reason = if (best.baseOcrQuality < config.weakEvidenceBaseScore) {
-                    "base_ocr_quality_too_weak"
-                } else {
-                    "candidate_score_gap_too_small"
-                }
-            )
-        }
 
         return OrientationResolutionResult(
             selectedCandidate = best,
             candidates = candidates,
             orientationDecision = decisionFromCandidate(best),
-            reason = "best_candidate_selected"
+            reason = "best_candidate_selected_without_uncertain"
         )
     }
 

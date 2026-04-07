@@ -133,7 +133,7 @@ object TextRecognitionHelper {
                     "정방향으로 판단되었습니다."
                 }
             }
-            OrientationDecision.UNCERTAIN -> "방향 증거가 약해 원본 순서를 우선 사용합니다."
+            OrientationDecision.UNCERTAIN -> "정방향 또는 역방향 중 더 높은 점수의 후보를 사용합니다."
         }
     }
 }
